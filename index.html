@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consumidor.gov — Questionário de Treinamento</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:   #1a73e8;
+      --primary-d: #1558b0;
+      --success:   #1e8e3e;
+      --success-bg:#e6f4ea;
+      --error:     #c5221f;
+      --error-bg:  #fce8e6;
+      --neutral:   #5f6368;
+      --surface:   #ffffff;
+      --bg:        #f1f3f4;
+      --border:    #dadce0;
+      --text:      #202124;
+      --text-s:    #5f6368;
+      --radius:    12px;
+      --shadow:    0 1px 3px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.08);
+    }
+
+    body {
+      font-family: 'Google Sans', 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+
+    /* ── Header ── */
+    header {
+      width: 100%;
+      max-width: 720px;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+    header h1 {
+      font-size: clamp(22px, 5vw, 32px);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    header p {
+      margin-top: 8px;
+      color: var(--text-s);
+      font-size: 15px;
+    }
+
+    /* ── Progress bar ── */
+    #progress-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin-bottom: 20px;
+    }
+    #progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-s);
+      margin-bottom: 6px;
+    }
+    #progress-bar-bg {
+      background: var(--border);
+      border-radius: 99px;
+      height: 6px;
+      overflow: hidden;
+    }
+    #progress-bar {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 99px;
+      transition: width .4s ease;
+      width: 0%;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 720px;
+      padding: 32px 28px;
+    }
+
+    /* ── Question ── */
+    #question-number {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      margin-bottom: 10px;
+    }
+    #question-text {
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    /* ── Options ── */
+    #options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--text);
+      transition: border-color .15s, background .15s, transform .1s;
+      width: 100%;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #e8f0fe;
+      transform: translateY(-1px);
+    }
+    .option-btn .letter {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--neutral);
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .option-btn .text { flex: 1; }
+
+    /* States */
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+    .option-btn.correct .letter {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .option-btn.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+    .option-btn.wrong .letter {
+      background: var(--error);
+      border-color: var(--error);
+      color: #fff;
+    }
+    .option-btn.reveal {
+      border-color: var(--success);
+      background: var(--success-bg);
+      opacity: .75;
+    }
+    .option-btn.reveal .letter {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .option-btn:disabled { cursor: default; transform: none; }
+
+    /* ── Feedback ── */
+    #feedback {
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      display: none;
+    }
+    #feedback.show { display: block; }
+    #feedback.correct-fb { background: var(--success-bg); color: var(--success); }
+    #feedback.wrong-fb   { background: var(--error-bg);   color: var(--error);   }
+
+    /* ── Navigation ── */
+    #nav {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+    .btn {
+      padding: 10px 24px;
+      border-radius: 8px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-d); }
+    .btn-primary:disabled { background: var(--border); color: var(--text-s); cursor: default; }
+
+    /* ── Result screen ── */
+    #result-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    #result-screen.show { display: flex; }
+
+    .score-ring {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      border: 8px solid var(--primary);
+    }
+    .score-ring .score-num {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+    }
+    .score-ring .score-label {
+      font-size: 13px;
+      color: var(--text-s);
+    }
+
+    #result-screen h2 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    #result-screen p {
+      color: var(--text-s);
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+
+    .result-stats {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .stat-box {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 14px 20px;
+      min-width: 110px;
+    }
+    .stat-box .stat-val {
+      font-size: 26px;
+      font-weight: 700;
+    }
+    .stat-box .stat-lbl {
+      font-size: 12px;
+      color: var(--text-s);
+      margin-top: 2px;
+    }
+    .stat-box.green .stat-val { color: var(--success); }
+    .stat-box.red   .stat-val { color: var(--error); }
+
+    .btn-restart {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 32px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .btn-restart:hover { background: var(--primary-d); }
+
+    /* ── Review list ── */
+    #review-section {
+      width: 100%;
+      max-width: 720px;
+      margin-top: 28px;
+      display: none;
+    }
+    #review-section.show { display: block; }
+    #review-section h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .review-item {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .review-item .r-num {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .review-item .r-q {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+    .review-item .r-answer {
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+    .r-answer.r-correct { background: var(--success-bg); color: var(--success); }
+    .r-answer.r-wrong   { background: var(--error-bg);   color: var(--error); }
+
+    /* ── Responsive ── */
+    @media (max-width: 500px) {
+      .card { padding: 20px 16px; }
+      #question-text { font-size: 16px; }
+      .option-btn { font-size: 14px; padding: 12px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">&#128203; Treinamento Oficial</div>
+  <h1>Consumidor.gov — Questionário</h1>
+  <p>30 perguntas sobre o Procedimento Operacional Padrão (SOP)</p>
+</header>
+
+<div id="progress-wrap">
+  <div id="progress-info">
+    <span id="prog-label">Pergunta 1 de 30</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div id="progress-bar-bg"><div id="progress-bar"></div></div>
+</div>
+
+<!-- Quiz card -->
+<div class="card" id="quiz-card">
+  <div id="question-number"></div>
+  <div id="question-text"></div>
+  <div id="options"></div>
+  <div id="feedback"></div>
+  <div id="nav">
+    <button class="btn btn-primary" id="next-btn" disabled>Próxima</button>
+  </div>
+</div>
+
+<!-- Result card -->
+<div class="card" id="result-screen">
+  <div class="score-ring" id="score-ring">
+    <span class="score-num" id="score-num">0</span>
+    <span class="score-label">de 30</span>
+  </div>
+  <h2 id="result-title"></h2>
+  <p id="result-msg"></p>
+  <div class="result-stats">
+    <div class="stat-box green">
+      <div class="stat-val" id="stat-correct">0</div>
+      <div class="stat-lbl">Acertos</div>
+    </div>
+    <div class="stat-box red">
+      <div class="stat-val" id="stat-wrong">0</div>
+      <div class="stat-lbl">Erros</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="stat-pct">0%</div>
+      <div class="stat-lbl">Aproveitamento</div>
+    </div>
+  </div>
+  <button class="btn-restart" onclick="restartQuiz()">&#8635; Refazer o Teste</button>
+</div>
+
+<!-- Review section -->
+<div id="review-section">
+  <h3>&#128270; Revisão das Respostas</h3>
+  <div id="review-list"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "De acordo com o Procedimento Operacional Padrão (SOP), qual é o nível obrigatório da conta Gov.br para que um associado acesse o painel administrativo do Consumidor.gov.br?",
+    opts: [
+      "Nível Bronze ou Prata",
+      "Nível Prata ou Ouro",
+      "Qualquer nível, desde que tenha autenticação em duas etapas",
+      "Nível Ouro exclusivamente"
+    ],
+    correct: 1
+  },
+  {
+    q: "Ao realizar a tabulação de encerramento de um contato de rotina (como réplicas ou informações complementares) no AC3, qual motivo deve ser selecionado?",
+    opts: [
+      "Aguardando retorno do cliente",
+      "Resolvido no primeiro contato",
+      "Envio de e-mail",
+      "Motivo desconhecido do contato"
+    ],
+    correct: 3
+  },
+  {
+    q: "Qual é o prazo máximo estabelecido para o envio da resposta pública final da manifestação na plataforma?",
+    opts: [
+      "10 dias corridos",
+      "10 dias úteis",
+      "5 dias úteis",
+      "15 dias corridos"
+    ],
+    correct: 0
+  },
+  {
+    q: "Sobre o processo de autenticação, em qual cenário o analista pode prosseguir diretamente para a resolução do problema sem solicitar novos dados?",
+    opts: [
+      "Se o cliente tiver um contato recente no AC3 sobre o mesmo assunto",
+      "Se os dados da manifestação forem de um cliente 'Amazon Prime'",
+      "Quando o analista identificar que o cliente já fez reclamações anteriores no Consumidor.gov",
+      "Sempre que o cliente fornecer o número do pedido na manifestação inicial"
+    ],
+    correct: 0
+  },
+  {
+    q: "No contexto de solicitações de recusa, qual é a principal diferença entre 'Forma' e 'Mérito'?",
+    opts: [
+      "Não há diferença prática, pois qualquer erro do cliente permite a recusa por mérito",
+      "Forma refere-se ao valor do reembolso e Mérito refere-se ao motivo do cancelamento",
+      "Forma é a linguagem utilizada pelo analista; Mérito é a política de devolução da Amazon",
+      "Forma trata do descumprimento de regras da plataforma pelo consumidor; Mérito trata da discordância comercial entre as partes"
+    ],
+    correct: 3
+  },
+  {
+    q: "Um consumidor registra uma reclamação solicitando a troca de um produto com garantia de fábrica expirada. Segundo o SOP de Recusas, como o analista deve proceder?",
+    opts: [
+      "Solicitar a recusa alegando que a política da Amazon foi cumprida",
+      "Responder a reclamação normalmente tratando o mérito da disputa",
+      "Recusar a manifestação por falta de relação de consumo",
+      "Solicitar a recusa baseada no Art. 5(a) por informação falsa"
+    ],
+    correct: 1
+  },
+  {
+    q: "Qual é a regra de causalidade essencial antes de solicitar uma recusa por 'Reclamação sem Dados Verificáveis'?",
+    opts: [
+      "Basta que o número do pedido não esteja no corpo principal da reclamação",
+      "Deve-se provar que a impossibilidade de identificar o caso foi causada pela omissão do consumidor",
+      "A recusa deve ser feita sempre que o pedido for de um 'Marketplace Seller'",
+      "A recusa só cabe se a Amazon tiver perdido o acesso aos sistemas de busca de pedidos"
+    ],
+    correct: 1
+  },
+  {
+    q: "Ao escrever um argumento de recusa para o gestor da plataforma, qual destas práticas deve ser evitada?",
+    opts: [
+      "Descrever fatos que se encaixem nos Termos de Uso",
+      "Acusar o cliente de má-fé, fraude ou mentira",
+      "Utilizar linguagem neutra e diplomática",
+      "Manter o texto entre 3 a 6 frases"
+    ],
+    correct: 1
+  },
+  {
+    q: "Qual ação o analista deve tomar em um caso que está sendo tratado pela equipe de CAP, mas que NÃO possui anotações de ARI e o prazo do CAP já expirou?",
+    opts: [
+      "Transferir o caso para o time de jurídico (QCA) sem análise prévia",
+      "Pode fazer anotações baseadas em políticas e tomar ações no caso",
+      "Recusar a manifestação imediatamente por 'duplicidade sistêmica'",
+      "Não tomar nenhuma ação e aguardar indefinidamente"
+    ],
+    correct: 1
+  },
+  {
+    q: "O que deve ser feito com a TAG de um caso se você precisar assumir a manifestação que pertencia a outro colega temporariamente?",
+    opts: [
+      "Manter a TAG anterior e adicionar a sua após um ponto e vírgula (;)",
+      "Não utilizar TAGs, pois o sistema já identifica o login do analista",
+      "Colocar apenas o número do protocolo sem nomes",
+      "Apagar a TAG anterior e colocar a sua"
+    ],
+    correct: 0
+  },
+  {
+    q: "Para investigar cobranças desconhecidas no cartão de crédito via ADYEN, quais informações o analista deve solicitar ao cliente?",
+    opts: [
+      "A senha do banco para verificação de extrato",
+      "Os 6 primeiros e os 4 últimos dígitos do cartão",
+      "Uma foto da fatura do cartão com todos os dados visíveis",
+      "O número completo do cartão e o código CVV"
+    ],
+    correct: 1
+  },
+  {
+    q: "Qual é a orientação para a última semana antes de um associado entrar em férias, a partir da W23/2026?",
+    opts: [
+      "Pedir demissão e aguardar o acerto",
+      "Receber o dobro de casos para adiantar a demanda",
+      "Ficar 5 dias sem receber casos novos para organizar os pendentes",
+      "Transferir todos os casos ativos para o gestor imediatamente"
+    ],
+    correct: 2
+  },
+  {
+    q: "Em relação à autenticação por e-mail, qual é o requisito OBRIGATÓRIO sobre o endereço do remetente?",
+    opts: [
+      "Deve ser enviado para o e-mail pessoal do analista",
+      "Pode ser enviado de qualquer e-mail, desde que informe o CPF",
+      "O cliente deve enviar uma selfie segurando o documento",
+      "Deve ser enviado do mesmo endereço cadastrado na conta Amazon.com.br"
+    ],
+    correct: 3
+  },
+  {
+    q: "Um consumidor registra duas manifestações no mesmo dia, sobre o mesmo pedido e o mesmo atraso na entrega. Qual o enquadramento legal para recusa?",
+    opts: [
+      "Art. 5º, alínea (a) — Informações falsas",
+      "Art. 5º, alínea (k) — Vedação de reclamações em duplicidade sobre o mesmo fato",
+      "Art. 5º, alínea (d) — Linguagem abusiva",
+      "Art. 5º, alínea (i) — Sem relação de consumo"
+    ],
+    correct: 1
+  },
+  {
+    q: "Qual ferramenta de IA o analista deve utilizar para auxiliar na criação de blurbs e validação de recusas?",
+    opts: [
+      "ASA / AZA (IA interna)",
+      "ChatGPT (OpenAI)",
+      "Não é permitido o uso de IA para nenhuma tarefa",
+      "Google Bard"
+    ],
+    correct: 0
+  },
+  {
+    q: "Se um cliente postar o CPF ou o número de telefone no campo de 'Descrição da Reclamação' (que é público), qual conduta o analista deve adotar quanto à recusa?",
+    opts: [
+      "Copiar os dados para a planilha pessoal e resolver o caso",
+      "Solicitar recusa baseada no Art. 5º, alínea (f) — Dados pessoais em campo público",
+      "Responder publicamente pedindo para ele apagar",
+      "Ignorar, pois o dado é do próprio cliente"
+    ],
+    correct: 1
+  },
+  {
+    q: "Sobre a hierarquia de priorização de casos no dia a dia, qual é a orientação do manual?",
+    opts: [
+      "Atender sempre por ordem alfabética do nome do cliente",
+      "Atender primeiro os casos que envolvem valores mais altos",
+      "Priorizar casos críticos próximos ao vencimento, independente da ordem de chegada",
+      "Resolver primeiro os casos mais fáceis para limpar a fila"
+    ],
+    correct: 2
+  },
+  {
+    q: "Qual é a ação correta se a reclamação for direcionada à Amazon, mas o serviço for de total responsabilidade de um fornecedor sem vínculo solidário (ex: internet residencial)?",
+    opts: [
+      "Resolver o problema do cliente de qualquer forma para evitar reclamações",
+      "Transferir a reclamação internamente para o time de Marketplace",
+      "Solicitar recusa baseada no Art. 5º, alínea (o) — Empresa Errada",
+      "Pedir para o cliente fechar a queixa e abrir outra"
+    ],
+    correct: 2
+  },
+  {
+    q: "O que caracteriza 'Linguagem Abusiva' de acordo com os critérios de recusa?",
+    opts: [
+      "Uso de termos agressivos, ofensivos, obscenos ou ameaças diretas",
+      "O cliente reclamar com veemência que está muito insatisfeito",
+      "Utilizar gírias regionais no relato do problema",
+      "O cliente escrever o texto todo em letras maiúsculas (Caps Lock)"
+    ],
+    correct: 0
+  },
+  {
+    q: "Qual o prazo para o time interno de QCA/Jurídico retornar uma consulta feita pelo associado?",
+    opts: [
+      "24 horas",
+      "3 dias",
+      "5 dias úteis",
+      "10 dias corridos"
+    ],
+    correct: 1
+  },
+  {
+    q: "Em casos de ausências pontuais (como falta de energia ou problemas de internet), qual a instrução do SOP?",
+    opts: [
+      "Aguardar o retorno para resolver os casos acumulados",
+      "Pedir para o cliente aguardar via mensagem privada",
+      "Não é necessário avisar se a ausência for menor que 4 horas",
+      "Comunicar o mais rápido possível para evitar o vencimento de prazos"
+    ],
+    correct: 3
+  },
+  {
+    q: "Qual é a finalidade da funcionalidade 'Interagir com o Consumidor' na plataforma?",
+    opts: [
+      "Encaminhar o caso para a análise do gestor público",
+      "Postar fotos do produto para publicidade da Amazon",
+      "Enviar a resposta final que será lida por todos os usuários do site",
+      "Trocar mensagens privadas para solicitar dados sensíveis ou informar detalhes internos"
+    ],
+    correct: 3
+  },
+  {
+    q: "Como deve ser tratada uma reclamação feita por uma Pessoa Jurídica (exceto MEI)?",
+    opts: [
+      "Pedir o contrato social da empresa para autenticar",
+      "Solicitar a recusa baseada no Art. 5º, alínea (m) — Registro por pessoa jurídica",
+      "Ignorar a reclamação até que ela expire",
+      "Atender normalmente se o valor da compra for baixo"
+    ],
+    correct: 1
+  },
+  {
+    q: "Um cliente propõe pagar apenas o valor 'original' de uma dívida antiga, removendo todos os juros e encargos contratuais. Esta manifestação é recusável?",
+    opts: [
+      "Sim, por falta de relação de consumo",
+      "Sim, baseada no Art. 5º, alínea (n) — Renegociação abaixo do principal",
+      "Não, a Amazon deve sempre aceitar o valor que o cliente propõe",
+      "Não, pois o cliente tem direito a negociar"
+    ],
+    correct: 1
+  },
+  {
+    q: "Qual é a recomendação do manual sobre a realização de acessos à plataforma Consumidor.gov durante o dia?",
+    opts: [
+      "Concentrar os acessos pela manhã, pois a plataforma funciona melhor até 12h",
+      "Evitar acessos matinais para não sobrecarregar o sistema",
+      "O horário de acesso não interfere no funcionamento do site",
+      "Acessar preferencialmente após as 18h devido ao menor tráfego de clientes"
+    ],
+    correct: 0
+  },
+  {
+    q: "Sobre o envio de Notas Fiscais, quando o associado do setor Consumidor.Gov está autorizado a realizar essa ação?",
+    opts: [
+      "Nunca, pois o cliente deve baixar diretamente no site",
+      "Quando solicitado para produtos Amazon ou FBA (Fulfilled by Amazon)",
+      "Apenas para produtos vendidos por 'Sellers' internacionais",
+      "Apenas se o cliente enviar uma procuração autenticada em cartório"
+    ],
+    correct: 1
+  },
+  {
+    q: "Caso um cliente não responda às tentativas de contato e não existam dados suficientes para localizar o pedido, qual o procedimento final?",
+    opts: [
+      "Solicitar a recusa baseada na alínea (a) ou no cenário de 'Sem interação'",
+      "Inventar um número de pedido para conseguir fechar o caso",
+      "Transferir o caso para o 'fale conosco' comum",
+      "Responder a reclamação informando que o cliente sumiu"
+    ],
+    correct: 0
+  },
+  {
+    q: "Qual é a meta de eficiência operacional (ACHT) recomendada para o tempo médio de cada contato?",
+    opts: [
+      "30 minutos",
+      "5 minutos",
+      "10 minutos",
+      "Não há meta de tempo, apenas de qualidade"
+    ],
+    correct: 2
+  },
+  {
+    q: "Ao solicitar mais prazo para o cliente (em casos de acompanhamento), qual a postura correta segundo as 'Dicas para o Dia a Dia'?",
+    opts: [
+      "Pedir que ele aguarde sem dar muitos detalhes para não gerar ansiedade",
+      "Informar que a culpa é do atraso de outro setor da Amazon",
+      "Prometer um brinde em troca da paciência do cliente",
+      "Sempre explicar o motivo e informar o que está sendo feito ou aguardado"
+    ],
+    correct: 3
+  },
+  {
+    q: "Qual o prazo que o gestor da plataforma tem para analisar e decidir sobre um pedido de recusa enviado pela empresa?",
+    opts: [
+      "30 dias úteis",
+      "10 dias corridos",
+      "72 horas",
+      "15 dias corridos"
+    ],
+    correct: 3
+  }
+];
+
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+let current = 0;
+let score = 0;
+let answered = false;
+let userAnswers = [];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Shuffle question order once
+let questionOrder = shuffle([...Array(questions.length).keys()]);
+
+function loadQuestion() {
+  answered = false;
+  const idx = questionOrder[current];
+  const q = questions[idx];
+
+  document.getElementById('question-number').textContent = `Pergunta ${current + 1} de ${questions.length}`;
+  document.getElementById('question-text').textContent = q.q;
+
+  const optionsEl = document.getElementById('options');
+  optionsEl.innerHTML = '';
+
+  const feedback = document.getElementById('feedback');
+  feedback.className = '';
+  feedback.style.display = 'none';
+  feedback.textContent = '';
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.disabled = true;
+  nextBtn.textContent = current === questions.length - 1 ? 'Ver Resultado' : 'Próxima';
+
+  // Update progress
+  const pct = Math.round((current / questions.length) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = `Pergunta ${current + 1} de ${questions.length}`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="letter">${LETTERS[i]}</span><span class="text">${opt}</span>`;
+    btn.addEventListener('click', () => selectAnswer(i, idx));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function selectAnswer(selected, qIdx) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[qIdx];
+  const buttons = document.querySelectorAll('.option-btn');
+  const feedback = document.getElementById('feedback');
+
+  buttons.forEach(btn => btn.disabled = true);
+
+  if (selected === q.correct) {
+    buttons[selected].classList.add('correct');
+    feedback.textContent = '✓ Correto! Muito bem!';
+    feedback.className = 'show correct-fb';
+    score++;
+    userAnswers.push({ qIdx, selected, correct: true });
+  } else {
+    buttons[selected].classList.add('wrong');
+    buttons[q.correct].classList.add('reveal');
+    feedback.textContent = `✗ Incorreto. A resposta correta é: ${LETTERS[q.correct]}. ${q.opts[q.correct]}`;
+    feedback.className = 'show wrong-fb';
+    userAnswers.push({ qIdx, selected, correct: false });
+  }
+
+  document.getElementById('next-btn').disabled = false;
+}
+
+document.getElementById('next-btn').addEventListener('click', () => {
+  current++;
+  if (current < questions.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+});
+
+function showResult() {
+  document.getElementById('quiz-card').style.display = 'none';
+  document.getElementById('progress-wrap').style.display = 'none';
+
+  const pct = Math.round((score / questions.length) * 100);
+  const wrong = questions.length - score;
+
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('stat-correct').textContent = score;
+  document.getElementById('stat-wrong').textContent = wrong;
+  document.getElementById('stat-pct').textContent = pct + '%';
+
+  let title, msg;
+  if (pct >= 90) {
+    title = '🏆 Excelente!';
+    msg = 'Desempenho excepcional! Você domina o SOP do Consumidor.gov.';
+    document.querySelector('.score-ring').style.borderColor = '#1e8e3e';
+    document.getElementById('score-num').style.color = '#1e8e3e';
+  } else if (pct >= 70) {
+    title = '👍 Bom trabalho!';
+    msg = 'Ótimo resultado! Revise os pontos que errou para aprimorar ainda mais.';
+  } else if (pct >= 50) {
+    title = '📚 Continue estudando';
+    msg = 'Você está no caminho certo. Revise o SOP e tente novamente.';
+    document.querySelector('.score-ring').style.borderColor = '#f9ab00';
+    document.getElementById('score-num').style.color = '#f9ab00';
+  } else {
+    title = '💡 Precisa revisar';
+    msg = 'Recomendamos reler o SOP completo antes de tentar novamente.';
+    document.querySelector('.score-ring').style.borderColor = '#c5221f';
+    document.getElementById('score-num').style.color = '#c5221f';
+  }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+
+  const resultScreen = document.getElementById('result-screen');
+  resultScreen.classList.add('show');
+
+  // Build review
+  const reviewList = document.getElementById('review-list');
+  reviewList.innerHTML = '';
+  userAnswers.forEach((ans, i) => {
+    const q = questions[ans.qIdx];
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    const icon = ans.correct ? '✅' : '❌';
+    item.innerHTML = `
+      <div class="r-num">${icon} Pergunta ${i + 1}</div>
+      <div class="r-q">${q.q}</div>
+      <div class="r-answer ${ans.correct ? 'r-correct' : 'r-wrong'}">
+        Sua resposta: ${LETTERS[ans.selected]}. ${q.opts[ans.selected]}
+      </div>
+      ${!ans.correct ? `<div class="r-answer r-correct">Resposta correta: ${LETTERS[q.correct]}. ${q.opts[q.correct]}</div>` : ''}
+    `;
+    reviewList.appendChild(item);
+  });
+
+  document.getElementById('review-section').classList.add('show');
+}
+
+function restartQuiz() {
+  current = 0;
+  score = 0;
+  answered = false;
+  userAnswers = [];
+  questionOrder = shuffle([...Array(questions.length).keys()]);
+
+  document.getElementById('result-screen').classList.remove('show');
+  document.getElementById('review-section').classList.remove('show');
+  document.getElementById('quiz-card').style.display = 'block';
+  document.getElementById('progress-wrap').style.display = 'block';
+
+  // Reset score ring color
+  document.querySelector('.score-ring').style.borderColor = 'var(--primary)';
+  document.getElementById('score-num').style.color = 'var(--primary)';
+
+  loadQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Init
+loadQuestion();
+</script>
+</body>
+</html>
